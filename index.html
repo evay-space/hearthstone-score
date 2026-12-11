@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title>炉石双人记分 v1.2.3</title>
+<title>炉石双人记分 v1.2.8</title>
 <style>
 :root{
   --bg:#0b1220;--panel:#111827;--card:#172033;--border:#334155;
@@ -324,7 +324,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 </details>
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<div class="version-badge">v1.2.3</div>
+<div class="version-badge">v1.2.8</div>
 
 <script>
 (() => {
@@ -448,8 +448,15 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
    const dc=(on(0,"duel")?1:0)+(on(1,"duel")?1:0);
    if(w!==null&&dc>0){
      const o=w?0:1;
-     delta[w]+=dc;delta[o]-=dc;
-     emoji[w]+="⚔️".repeat(dc);
+     // 决斗分替代吃鸡基础分：单方 +1/-1，双方 +2/-2。
+     delta[w]+=dc-1;delta[o]-=dc;
+     const duelEmoji="⚔️".repeat(dc);
+     if(on(w,"duel")){
+       // 发起决斗的人吃鸡时，用 ⚔️ 代替 🐔。
+       emoji[w]=emoji[w].replace("🐔",duelEmoji);
+     }else{
+       emoji[w]=emoji[w].replace("🐔","🐔"+duelEmoji);
+     }
      emoji[o]+="☠️".repeat(dc);
    }
    return {delta,emoji};
