@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title>炉石双人记分 v1.2.8</title>
+<title>炉石双人记分 v1.2.9</title>
 <style>
 :root{
   --bg:#0b1220;--panel:#111827;--card:#172033;--border:#334155;
@@ -41,7 +41,7 @@ main{max-width:420px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 6px) 
   width:100%;min-height:42px;margin-top:7px;border:0;border-radius:12px;
   background:var(--accent);color:white;font-size:15px;font-weight:400;
 }
-.toolbar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}
+.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .secondary{min-height:38px;border:1px solid var(--border);border-radius:11px;background:var(--panel);color:var(--text);font-size:12px;font-weight:400}
 .muted{font-size:11px;color:var(--muted)}
 .sharebox{white-space:pre-wrap;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px;font-size:14px;font-weight:400;line-height:1.35}
@@ -294,6 +294,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
   <button id="clear" class="secondary">清空本局</button>
   <button id="undo" class="secondary">撤销上一步</button>
   <button id="editScore" class="secondary">修改比分</button>
+  <button id="minusAll" class="secondary">➖ 每人 -1</button>
   <button id="resetMatch" class="secondary reset-match">🏁 新比赛（分数归零）</button>
 </section>
 
@@ -324,7 +325,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 </details>
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<div class="version-badge">v1.2.8</div>
+<div class="version-badge">v1.2.9</div>
 
 <script>
 (() => {
@@ -552,6 +553,15 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
     save();render();showToast("新比赛开始 · 0 : 0");
   });
  document.getElementById("clear").addEventListener("click",()=>{s.selected=[{},{}];save();render()});
+ document.getElementById("minusAll").addEventListener("click",()=>{
+   const before=s.scores.slice();
+   const after=[before[0]-1,before[1]-1];
+   s.scores=after.slice();
+   s.history.push({type:"edit",time:Date.now(),before,after:after.slice()});
+   s.selected=[{},{}];
+   save();render();
+   showToast("双方各 -1");
+ });
  document.getElementById("undo").addEventListener("click",()=>{
    const x=s.history.pop();
    if(!x){showToast("没有可撤销的记录");return;}
