@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title>炉石双人记分 v1.2.9</title>
+<title>炉石双人记分 v1.2.10</title>
 <style>
 :root{
   --bg:#0b1220;--panel:#111827;--card:#172033;--border:#334155;
@@ -294,7 +294,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
   <button id="clear" class="secondary">清空本局</button>
   <button id="undo" class="secondary">撤销上一步</button>
   <button id="editScore" class="secondary">修改比分</button>
-  <button id="minusAll" class="secondary">➖ 每人 -1</button>
+  <button id="minusAll" class="secondary">☠️ 各 -1</button>
   <button id="resetMatch" class="secondary reset-match">🏁 新比赛（分数归零）</button>
 </section>
 
@@ -325,7 +325,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 </details>
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<div class="version-badge">v1.2.9</div>
+<div class="version-badge">v1.2.10</div>
 
 <script>
 (() => {
@@ -556,8 +556,13 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
  document.getElementById("minusAll").addEventListener("click",()=>{
    const before=s.scores.slice();
    const after=[before[0]-1,before[1]-1];
+   const delta=[-1,-1];
+   const emoji=["☠️","☠️"];
+   const message=`🐸：${resultText(emoji[0],delta[0],after[0])}
+🐤：${resultText(emoji[1],delta[1],after[1])}`;
    s.scores=after.slice();
-   s.history.push({type:"edit",time:Date.now(),before,after:after.slice()});
+   s.history.push({type:"round",time:Date.now(),before,after:after.slice(),delta:delta.slice(),emoji:emoji.slice(),message});
+   s.lastMessage=message;
    s.selected=[{},{}];
    save();render();
    showToast("双方各 -1");
