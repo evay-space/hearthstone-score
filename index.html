@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title>炉石双人记分 v1.2.10</title>
+<title>炉石双人记分 v1.2.11</title>
 <style>
 :root{
   --bg:#0b1220;--panel:#111827;--card:#172033;--border:#334155;
@@ -43,6 +43,7 @@ main{max-width:420px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 6px) 
 }
 .toolbar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .secondary{min-height:38px;border:1px solid var(--border);border-radius:11px;background:var(--panel);color:var(--text);font-size:12px;font-weight:400}
+.secondary.selected{border-color:var(--accent);background:var(--accentbg);box-shadow:inset 0 0 0 1px var(--accent)}
 .muted{font-size:11px;color:var(--muted)}
 .sharebox{white-space:pre-wrap;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px;font-size:14px;font-weight:400;line-height:1.35}
 .shareactions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
@@ -325,7 +326,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 </details>
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<div class="version-badge">v1.2.10</div>
+<div class="version-badge">v1.2.11</div>
 
 <script>
 (() => {
@@ -439,6 +440,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
      if(on(p,"comeback")){delta[p]+=1;emoji[p]+="🚀"}
      if(on(p,"doubleWin")){delta[p]+=1;emoji[p]+="2️⃣"}
      if(on(p,"doubleFail")){delta[p]-=2;emoji[p]+="8️⃣"}
+     if(on(p,"minusAll")){delta[p]-=1;emoji[p]+="☠️"}
    }
    for(let p=0;p<2;p++){
      const o=p?0:1;
@@ -472,6 +474,10 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
        b.addEventListener("click",()=>applyRules(p,a,!on(p,a)));
      }
    });
+   const minusAll=document.getElementById("minusAll");
+   const allMinus=on(0,"minusAll")&&on(1,"minusAll");
+   minusAll.classList.toggle("selected",allMinus);
+   minusAll.setAttribute("aria-pressed",allMinus?"true":"false");
  }
  function render(){
    syncComeback();
@@ -554,18 +560,11 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
   });
  document.getElementById("clear").addEventListener("click",()=>{s.selected=[{},{}];save();render()});
  document.getElementById("minusAll").addEventListener("click",()=>{
-   const before=s.scores.slice();
-   const after=[before[0]-1,before[1]-1];
-   const delta=[-1,-1];
-   const emoji=["☠️","☠️"];
-   const message=`🐸：${resultText(emoji[0],delta[0],after[0])}
-🐤：${resultText(emoji[1],delta[1],after[1])}`;
-   s.scores=after.slice();
-   s.history.push({type:"round",time:Date.now(),before,after:after.slice(),delta:delta.slice(),emoji:emoji.slice(),message});
-   s.lastMessage=message;
+   const next=!(on(0,"minusAll")&&on(1,"minusAll"));
    s.selected=[{},{}];
+   setOn(0,"minusAll",next);
+   setOn(1,"minusAll",next);
    save();render();
-   showToast("双方各 -1");
  });
  document.getElementById("undo").addEventListener("click",()=>{
    const x=s.history.pop();
